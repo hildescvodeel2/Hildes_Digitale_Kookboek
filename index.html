@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hildes Favorieten</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --creme: #F7F1E7;
+      --oranje: #D96A2D;
+      --goud: #E3A344;
+      --roze: #EF8A8A;
+      --perzik: #F7C5B3;
+      --groen: #31483B;
+      --wit: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--creme);
+      color: var(--groen);
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    /* ---------- Startpagina-kop ---------- */
+    header.site {
+      text-align: center;
+      padding: 40px 16px 20px;
+    }
+
+    .versiering {
+      font-size: 22px;
+      margin: 0;
+      color: var(--oranje);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.2rem, 7vw, 3.2rem);
+      margin: 4px 0 8px;
+      line-height: 1.15;
+    }
+
+    .tagline {
+      margin: 0;
+      font-size: 16px;
+      opacity: 0.85;
+    }
+
+    /* ---------- Zoeken ---------- */
+    .zoek {
+      max-width: 580px;
+      margin: 24px auto 8px;
+      padding: 0 16px;
+    }
+
+    .zoek input {
+      width: 100%;
+      padding: 14px 20px;
+      border: 2px solid var(--perzik);
+      border-radius: 999px;
+      background: var(--wit);
+      color: var(--groen);
+      font: inherit;
+      font-size: 16px; /* voorkomt inzoomen op gsm */
+      box-shadow: 0 2px 8px rgba(49, 72, 59, 0.06);
+    }
+
+    .zoek input::placeholder { color: #8a9a8f; }
+
+    .zoek input:focus {
+      outline: none;
+      border-color: var(--oranje);
+    }
+
+    .teller {
+      text-align: center;
+      font-size: 14px;
+      margin: 12px 16px 0;
+      opacity: 0.8;
+    }
+
+    /* ---------- Receptenraster ---------- */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 22px;
+    }
+
+    .kaart {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      border: none;
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--wit);
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(49, 72, 59, 0.10);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kaart:hover,
+    .kaart:focus-visible {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px rgba(49, 72, 59, 0.16);
+      outline: 3px solid var(--goud);
+      outline-offset: 2px;
+    }
+
+    .kaart-beeld {
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      background: linear-gradient(135deg, var(--perzik), var(--roze));
+    }
+
+    .kaart-body {
+      padding: 16px 18px 18px;
+    }
+
+    .nummer {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--oranje);
+    }
+
+    .kaart h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20px;
+      line-height: 1.25;
+      margin: 4px 0 8px;
+    }
+
+    .sterren {
+      color: var(--goud);
+      letter-spacing: 2px;
+      font-size: 16px;
+    }
+
+    .niet-beoordeeld {
+      font-size: 13px;
+      opacity: 0.7;
+    }
+
+    .labels {
+      margin-top: 8px;
+    }
+
+    .label {
+      display: inline-block;
+      font-size: 12px;
+      padding: 3px 10px;
+      margin: 4px 4px 0 0;
+      border-radius: 999px;
+      background: var(--creme);
+    }
+
+    .label.favoriet {
+      background: var(--perzik);
+    }
+
+    .leeg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      background: var(--wit);
+      border-radius: 24px;
+    }
+
+    /* ---------- Detailvenster ---------- */
+    dialog {
+      position: relative;
+      width: calc(100% - 32px);
+      max-width: 680px;
+      max-height: 90vh;
+      padding: 0;
+      border: none;
+      border-radius: 24px;
+      background: var(--creme);
+      color: var(--groen);
+      font: inherit;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    dialog::backdrop {
+      background: rgba(49, 72, 59, 0.45);
+    }
+
+    .detail-beeld {
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      background: linear-gradient(135deg, var(--perzik), var(--roze));
+    }
+
+    .detail-inhoud {
+      padding: 20px 26px 28px;
+    }
+
+    .detail-inhoud h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 4px 0 8px;
+    }
+
+    .detail-inhoud h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20px;
+      margin: 24px 0 8px;
+      color: var(--oranje);
+    }
+
+    .feiten {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .feiten li {
+      background: var(--wit);
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+
+    .ingredienten {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .ingredienten li {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--perzik);
+    }
+
+    .ingredienten .deel {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--oranje);
+      margin-top: 10px;
+      border: none;
+    }
+
+    .bereiding {
+      padding-left: 22px;
+      margin: 0;
+    }
+
+    .bereiding li {
+      margin-bottom: 8px;
+    }
+
+    .notitie {
+      background: var(--wit);
+      border-left: 4px solid var(--goud);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+
+    .sluit {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: var(--oranje);
+      color: var(--wit);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .sluit:focus-visible {
+      outline: 3px solid var(--goud);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      opacity: 0.7;
+      padding: 0 16px 32px;
+    }
+
+    /* ---------- Gsm ---------- */
+    @media (max-width: 520px) {
+      header.site { padding-top: 28px; }
+      .grid { grid-template-columns: 1fr; }
+      .detail-inhoud { padding: 18px 20px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site">
+    <p class="versiering">♥ Welkom terug</p>
+    <h1>Hildes Favorieten</h1>
+    <p class="tagline">Al mijn lievelingsrecepten, op één plek.</p>
+  </header>
+
+  <div class="zoek">
+    <label for="zoekveld" class="sr-only" style="position:absolute;left:-9999px;">Zoek een recept</label>
+    <input type="search" id="zoekveld" placeholder="Zoek op titel, ingrediënt of trefwoord…" autocomplete="off">
+  </div>
+  <p class="teller" id="teller" aria-live="polite"></p>
+
+  <main>
+    <div class="grid" id="raster"></div>
+  </main>
+
+  <dialog id="detail" aria-labelledby="detail-titel">
+    <button class="sluit" id="sluit" type="button" aria-label="Sluiten">×</button>
+    <div id="detail-inhoud"></div>
+  </dialog>
+
+  <footer>
+    Voorbeeldrecepten · versie 1 van Hildes Favorieten
+  </footer>
+
+  <script>
+    // ---------- Voorbeeldrecepten ----------
+    const RECEPTEN = [
+      {
+        nummer: 1,
+        titel: "Pannenkoeken met spek",
+        emoji: "🥞",
+        maaltijd: ["Lunch", "Avondeten"],
+        gerecht: ["Hoofdgerecht"],
+        personen: 4,
+        sterren: 5,
+        favoriet: true,
+        gemaakt: true,
+        kooktijd: 30,
+        moeilijkheid: "Makkelijk",
+        bron: "Voorbeeldrecept",
+        ingredienten: [
+          { naam: "bloem", hoeveelheid: 250, eenheid: "g" },
+          { naam: "melk", hoeveelheid: 500, eenheid: "ml" },
+          { naam: "eieren", hoeveelheid: 3, eenheid: "stuks" },
+          { naam: "zout", hoeveelheid: null, eenheid: "snuifje" },
+          { naam: "spekjes", hoeveelheid: 100, eenheid: "g" }
+        ],
+        bereiding: [
+          "Klop de eieren los met de melk en een snufje zout.",
+          "Roer de bloem er geleidelijk doorheen tot een glad beslag.",
+          "Laat het beslag 20 minuten rusten.",
+          "Bak de spekjes uit in een koekenpan.",
+          "Schep wat beslag in de pan en bak de pannenkoek aan beide kanten goudbruin."
+        ],
+        notities: "Extra stroop erbij past altijd."
+      },
+      {
+        nummer: 2,
+        titel: "Tomatensoep met room",
+        emoji: "🍅",
+        maaltijd: ["Lunch"],
+        gerecht: ["Soep"],
+        personen: 4,
+        sterren: 4,
+        favoriet: false,
+        gemaakt: true,
+        kooktijd: 40,
+        moeilijkheid: "Makkelijk",
+        bron: "Voorbeeldrecept",
+        ingredienten: [
+          { naam: "tomaten", hoeveelheid: 1, eenheid: "kg" },
+          { naam: "ui", hoeveelheid: 1, eenheid: "stuks" },
+          { naam: "olijfolie", hoeveelheid: 2, eenheid: "el" },
+          { naam: "groentebouillon", hoeveelheid: 500, eenheid: "ml" },
+          { naam: "room", hoeveelheid: 100, eenheid: "ml" },
+          { naam: "peper", hoeveelheid: null, eenheid: null }
+        ],
+        bereiding: [
+          "Fruit de fijngesnipperde ui in de olie tot ze glazig is.",
+          "Voeg de gehakte tomaten en de bouillon toe.",
+          "Laat 25 minuten zachtjes sudderen.",
+          "Mix de soep glad en breng op smaak met peper.",
+          "Serveer met een scheutje room."
+        ],
+        notities: ""
+      },
+      {
+        nummer: 3,
+        titel: "Appeltaart met kaneel",
+        emoji: "🍎",
+        maaltijd: ["Avondeten"],
+        gerecht: ["Dessert"],
+        personen: 8,
+        sterren: 5,
+        favoriet: true,
+        gemaakt: true,
+        kooktijd: 60,
+        moeilijkheid: "Gemiddeld",
+        bron: "Voorbeeldrecept",
+        ingredienten: [
+          { naam: "bloem", hoeveelheid: 250, eenheid: "g", deel: "deeg" },
+          { naam: "boter", hoeveelheid: 125, eenheid: "g", deel: "deeg" },
+          { naam: "suiker", hoeveelheid: 75, eenheid: "g", deel: "deeg" },
+          { naam: "ei", hoeveelheid: 1, eenheid: "stuks", deel: "deeg" },
+          { naam: "appels", hoeveelheid: 4, eenheid: "stuks", deel: "vulling" },
+          { naam: "kaneelsuiker", hoeveelheid: 2, eenheid: "el", deel: "vulling" }
+        ],
+        bereiding: [
+          "Kneed de boter, suiker, bloem en het ei tot een deeg en laat 30 minuten koud rusten.",
+          "Druk twee derde van het deeg in een ingevette springvorm.",
+          "Schil de appels, snijd ze in partjes en schik ze op het deeg.",
+          "Bestrooi met kaneelsuiker en maak de taart af met het overgebleven deeg.",
+          "Bak 45 minuten op 180 °C."
+        ],
+        notities: "Iets minder suiker in het deeg is ook lekker."
+      },
+      {
+        nummer: 4,
+        titel: "Boerenkoolstamppot",
+        emoji: "🥔",
+        maaltijd: ["Avondeten"],
+        gerecht: ["Hoofdgerecht"],
+        personen: 4,
+        sterren: null,
+        favoriet: false,
+        gemaakt: false,
+        kooktijd: 45,
+        moeilijkheid: "Makkelijk",
+        bron: "Voorbeeldrecept",
+        ingredienten: [
+          { naam: "aardappelen", hoeveelheid: 1, eenheid: "kg" },
+          { naam: "boerenkool", hoeveelheid: 500, eenheid: "g" },
+          { naam: "rookworst", hoeveelheid: 1, eenheid: "stuks" },
+          { naam: "melk", hoeveelheid: 200, eenheid: "ml" },
+          { naam: "boter", hoeveelheid: 30, eenheid: "g" },
+          { naam: "nootmuskaat", hoeveelheid: null, eenheid: null }
+        ],
+        bereiding: [
+          "Kook de aardappelen en de boerenkool in ruim water gaar.",
+          "Kook de rookworst mee de laatste 15 minuten.",
+          "Stamp de aardappelen fijn met de melk en de boter.",
+          "Hak de boerenkool fijn en roer er doorheen.",
+          "Breng op smaak met nootmuskaat en serveer met de rookworst."
+        ],
+        notities: ""
+      },
+      {
+        nummer: 5,
+        titel: "Overnight havermout met banaan",
+        emoji: "🥣",
+        maaltijd: ["Ontbijt"],
+        gerecht: [],
+        personen: 1,
+        sterren: 3,
+        favoriet: false,
+        gemaakt: true,
+        kooktijd: 5,
+        moeilijkheid: "Makkelijk",
+        bron: "Voorbeeldrecept",
+        ingredienten: [
+          { naam: "havermout", hoeveelheid: 80, eenheid: "g" },
+          { naam: "melk", hoeveelheid: 200, eenheid: "ml" },
+          { naam: "banaan", hoeveelheid: 1, eenheid: "stuks" },
+          { naam: "honing", hoeveelheid: 1, eenheid: "el" }
+        ],
+        bereiding: [
+          "Doe de havermout en de melk in een potje.",
+          "Laat een nacht afgedekt in de koelkast staan.",
+          "Schil de banaan, snijd in plakjes en schik die erop.",
+          "Zoet af met honing."
+        ],
+        notities: ""
+      },
+      {
+        nummer: 6,
+        titel: "Caesarsalade met kip",
+        emoji: "🥗",
+        maaltijd: ["Lunch"],
+        gerecht: ["Voorgerecht"],
+        personen: 2,
+        sterren: null,
+        favoriet: true,
+        gemaakt: false,
+        kooktijd: 25,
+        moeilijkheid: "Gemiddeld",
+        bron: "Voorbeeldrecept",
+        ingredienten: [
+          { naam: "romainesla", hoeveelheid: 1, eenheid: "stuks" },
+          { naam: "kipfilet", hoeveelheid: 2, eenheid: "stuks" },
+          { naam: "parmezaan", hoeveelheid: 50, eenheid: "g" },
+          { naam: "croutons", hoeveelheid: 50, eenheid: "g" },
+          { naam: "yoghurt", hoeveelheid: 3, eenheid: "el", deel: "dressing" },
+          { naam: "citroensap", hoeveelheid: 1, eenheid: "el", deel: "dressing" }
+        ],
+        bereiding: [
+          "Bak de kipfilet gaar en snijd die in reepjes.",
+          "Meng de yoghurt en het citroensap tot een dressing.",
+          "Scheur de sla en schep die door de dressing.",
+          "Verdeel de kip, parmezaan en croutons over de sla."
+        ],
+        notities: ""
+      }
+    ];
+
+    // ---------- Hulpfuncties ----------
+    const raster = document.getElementById('raster');
+    const zoekveld = document.getElementById('zoekveld');
+    const teller = document.getElementById('teller');
+    const detail = document.getElementById('detail');
+    const detailInhoud = document.getElementById('detail-inhoud');
+    const sluitknop = document.getElementById('sluit');
+
+    // Zet tekst om zodat hoofdletters, accenten en spaties niet tellen bij zoeken
+    function normaliseer(tekst) {
+      return String(tekst)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    // Maakt een tekst veilig om in de pagina te tonen
+    function veilig(tekst) {
+      return String(tekst)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sterrenTekst(aantal) {
+      if (aantal == null) return '';
+      return '★'.repeat(aantal) + '☆'.repeat(5 - aantal);
+    }
+
+    function receptnummer(nummer) {
+      return '#' + String(nummer).padStart(4, '0');
+    }
+
+    function ingredientRegel(i) {
+      const hoeveelheid = i.hoeveelheid == null ? '' : i.hoeveelheid + ' ';
+      const eenheid = i.eenheid ? i.eenheid + ' ' : '';
+      if (i.hoeveelheid == null && !i.eenheid) {
+        return i.naam + ' naar smaak';
+      }
+      return hoeveelheid + eenheid + i.naam;
+    }
+
+    // Zoekt op titel, ingrediënten en trefwoorden (maaltijd en gerecht)
+    function zoekTekst(r) {
+      const delen = [
+        r.titel,
+        ...r.ingredienten.map(i => i.naam),
+        ...r.maaltijd,
+        ...r.gerecht
+      ];
+      return normaliseer(delen.join(' '));
+    }
+
+    function passeertZoekopdracht(r, zoekterm) {
+      const woorden = normaliseer(zoekterm).trim().split(/\s+/).filter(Boolean);
+      if (woorden.length === 0) return true;
+      // Elk zoekwoord moet het begin zijn van een woord in het recept
+      const losseWoorden = zoekTekst(r).split(/\s+/);
+      return woorden.every(w => losseWoorden.some(x => x.startsWith(w)));
+    }
+
+    // ---------- Overzicht ----------
+    function maakKaart(r) {
+      const sterrenHtml = r.sterren == null
+        ? '<span class="niet-beoordeeld">Nog niet beoordeeld</span>'
+        : '<span class="sterren" aria-label="' + r.sterren + ' van 5 sterren">' + sterrenTekst(r.sterren) + '</span>';
+
+      const labels = [];
+      if (r.favoriet) labels.push('<span class="label favoriet">♥ Favoriet</span>');
+      if (r.gemaakt) labels.push('<span class="label">✓ Al gemaakt</span>');
+      labels.push('<span class="label">' + veilig(r.kooktijd) + ' min</span>');
+
+      return '<button class="kaart" type="button" data-nummer="' + r.nummer + '">' +
+        '<div class="kaart-beeld" aria-hidden="true">' + r.emoji + '</div>' +
+        '<div class="kaart-body">' +
+          '<div class="nummer">' + receptnummer(r.nummer) + '</div>' +
+          '<h2>' + veilig(r.titel) + '</h2>' +
+          sterrenHtml +
+          '<div class="labels">' + labels.join('') + '</div>' +
+        '</div>' +
+      '</button>';
+    }
+
+    function toonRecepten() {
+      const zoekterm = zoekveld.value;
+      const gevonden = RECEPTEN.filter(r => passeertZoekopdracht(r, zoekterm));
+
+      if (gevonden.length === 0) {
+        raster.innerHTML = '<div class="leeg"><p>Geen recepten gevonden voor “' + veilig(zoekterm) + '”.</p><p>Probeer een ander woord, bijvoorbeeld een ingrediënt.</p></div>';
+      } else {
+        raster.innerHTML = gevonden.map(maakKaart).join('');
+      }
+
+      teller.textContent = gevonden.length === RECEPTEN.length
+        ? RECEPTEN.length + ' recepten'
+        : gevonden.length + ' van ' + RECEPTEN.length + ' recepten';
+    }
+
+    // ---------- Receptdetail ----------
+    function toonDetail(nummer) {
+      const r = RECEPTEN.find(x => x.nummer === nummer);
+      if (!r) return;
+
+      const sterren = r.sterren == null
+        ? 'Nog niet beoordeeld'
+        : sterrenTekst(r.sterren);
+
+      const feiten = [
+        '👥 ' + r.personen + ' personen',
+        '⏱ ' + r.kooktijd + ' min',
+        '🍳 ' + r.moeilijkheid,
+        '⭐ ' + sterren
+      ];
+      if (r.favoriet) feiten.push('♥ Favoriet');
+      if (r.gemaakt) feiten.push('✓ Al gemaakt');
+
+      // Ingrediënten, met een kopje per deel als die is ingevuld
+      let ingredientenHtml = '';
+      let vorigDeel = undefined;
+      r.ingredienten.forEach(i => {
+        if (i.deel && i.deel !== vorigDeel) {
+          ingredientenHtml += '<li class="deel">' + veilig(i.deel) + '</li>';
+        }
+        vorigDeel = i.deel;
+        ingredientenHtml += '<li>' + veilig(ingredientRegel(i)) + '</li>';
+      });
+
+      detailInhoud.innerHTML =
+        '<div class="detail-beeld" aria-hidden="true">' + r.emoji + '</div>' +
+        '<div class="detail-inhoud">' +
+          '<div class="nummer">' + receptnummer(r.nummer) + '</div>' +
+          '<h2 id="detail-titel">' + veilig(r.titel) + '</h2>' +
+          '<ul class="feiten">' + feiten.map(f => '<li>' + veilig(f) + '</li>').join('') + '</ul>' +
+          '<h3>Ingrediënten</h3>' +
+          '<ul class="ingredienten">' + ingredientenHtml + '</ul>' +
+          '<h3>Bereiding</h3>' +
+          '<ol class="bereiding">' + r.bereiding.map(s => '<li>' + veilig(s) + '</li>').join('') + '</ol>' +
+          (r.notities
+            ? '<h3>Mijn notities</h3><p class="notitie">' + veilig(r.notities) + ' <em>(alleen voor mij)</em></p>'
+            : '') +
+          '<p class="niet-beoordeeld">Bron: ' + veilig(r.bron) + '</p>' +
+        '</div>';
+
+      detail.showModal();
+      detailInhoud.scrollTop = 0;
+    }
+
+    // ---------- Gebeurtenissen ----------
+    zoekveld.addEventListener('input', toonRecepten);
+
+    raster.addEventListener('click', function (e) {
+      const kaart = e.target.closest('.kaart');
+      if (kaart) toonDetail(Number(kaart.dataset.nummer));
+    });
+
+    sluitknop.addEventListener('click', () => detail.close());
+
+    // Klikken naast het venster sluit het detailvenster
+    detail.addEventListener('click', function (e) {
+      if (e.target === detail) detail.close();
+    });
+
+    toonRecepten();
+  </script>
+</body>
+</html>
