@@ -312,6 +312,131 @@
       padding: 0 16px 32px;
     }
 
+    /* ---------- Recept toevoegen ---------- */
+    .actie {
+      text-align: center;
+      margin: 16px 16px 0;
+    }
+
+    .knop {
+      padding: 13px 26px;
+      border: 2px solid var(--oranje);
+      border-radius: 999px;
+      background: var(--oranje);
+      color: var(--wit);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .knop.licht {
+      background: transparent;
+      color: var(--oranje);
+    }
+
+    .knop:focus-visible,
+    .wis-rij:focus-visible {
+      outline: 3px solid var(--goud);
+      outline-offset: 2px;
+    }
+
+    .veld {
+      display: block;
+      margin: 18px 0 0;
+      padding: 0;
+      border: none;
+      min-width: 0;
+    }
+
+    .veld > label,
+    .veld legend {
+      display: block;
+      padding: 0;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .veld input:not([type="checkbox"]):not([type="radio"]),
+    .veld select,
+    .veld textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 14px;
+      border: 2px solid var(--perzik);
+      border-radius: 14px;
+      background: var(--wit);
+      color: var(--groen);
+      font: inherit;
+      font-size: 16px; /* voorkomt inzoomen op gsm */
+    }
+
+    .veld input:focus,
+    .veld select:focus,
+    .veld textarea:focus {
+      outline: none;
+      border-color: var(--oranje);
+    }
+
+    .veld input[type="checkbox"],
+    .veld input[type="radio"] {
+      accent-color: var(--oranje);
+    }
+
+    .keuzes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .keuzes label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--wit);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .ingredient-rij {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 40px;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .ingredient-rij .ing-naam {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .wis-rij {
+      border: none;
+      border-radius: 14px;
+      background: var(--perzik);
+      color: var(--groen);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .fout {
+      margin: 6px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #B3261E;
+    }
+
+    .fout:empty { display: none; }
+
+    .knoppen {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
     /* ---------- Gsm ---------- */
     @media (max-width: 520px) {
       header.site { padding-top: 28px; }
@@ -332,6 +457,7 @@
     <label for="zoekveld" class="sr-only" style="position:absolute;left:-9999px;">Zoek een recept</label>
     <input type="search" id="zoekveld" placeholder="Zoek op titel, ingrediënt of trefwoord…" autocomplete="off">
   </div>
+  <p class="actie"><button class="knop" id="toevoegen" type="button">Recept toevoegen</button></p>
   <p class="teller" id="teller" aria-live="polite"></p>
 
   <main>
@@ -341,6 +467,110 @@
   <dialog id="detail" aria-labelledby="detail-titel">
     <button class="sluit" id="sluit" type="button" aria-label="Sluiten">×</button>
     <div id="detail-inhoud"></div>
+  </dialog>
+
+  <dialog id="nieuw" aria-labelledby="nieuw-titel">
+    <button class="sluit" id="nieuw-sluit" type="button" aria-label="Sluiten">×</button>
+    <div class="detail-inhoud">
+      <h2 id="nieuw-titel">Recept toevoegen</h2>
+      <form id="formulier" novalidate>
+        <div class="veld">
+          <label for="f-titel">Naam van het recept *</label>
+          <input type="text" id="f-titel" name="titel" autocomplete="off" required>
+          <p class="fout" id="fout-titel" role="alert"></p>
+        </div>
+
+        <fieldset class="veld">
+          <legend>Maaltijd</legend>
+          <div class="keuzes">
+            <label><input type="checkbox" name="maaltijd" value="Ontbijt"> Ontbijt</label>
+            <label><input type="checkbox" name="maaltijd" value="Brunch"> Brunch</label>
+            <label><input type="checkbox" name="maaltijd" value="Lunch"> Lunch</label>
+            <label><input type="checkbox" name="maaltijd" value="Tussendoortje"> Tussendoortje</label>
+            <label><input type="checkbox" name="maaltijd" value="Avondeten"> Avondeten</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="veld">
+          <legend>Gerecht</legend>
+          <div class="keuzes">
+            <label><input type="checkbox" name="gerecht" value="Aperitiefhapje"> Aperitiefhapje</label>
+            <label><input type="checkbox" name="gerecht" value="Voorgerecht"> Voorgerecht</label>
+            <label><input type="checkbox" name="gerecht" value="Soep"> Soep</label>
+            <label><input type="checkbox" name="gerecht" value="Salade"> Salade</label>
+            <label><input type="checkbox" name="gerecht" value="Hoofdgerecht"> Hoofdgerecht</label>
+            <label><input type="checkbox" name="gerecht" value="Bijgerecht"> Bijgerecht</label>
+            <label><input type="checkbox" name="gerecht" value="Dessert"> Dessert</label>
+            <label><input type="checkbox" name="gerecht" value="Gebak"> Gebak</label>
+            <label><input type="checkbox" name="gerecht" value="Drank"> Drank</label>
+          </div>
+        </fieldset>
+
+        <div class="veld">
+          <label for="f-personen">Aantal personen</label>
+          <input type="number" id="f-personen" name="personen" min="1" step="1" inputmode="numeric">
+          <p class="fout" id="fout-personen" role="alert"></p>
+        </div>
+
+        <div class="veld">
+          <label for="f-kooktijd">Bereidingstijd (in minuten)</label>
+          <input type="number" id="f-kooktijd" name="kooktijd" min="1" step="1" inputmode="numeric">
+          <p class="fout" id="fout-kooktijd" role="alert"></p>
+        </div>
+
+        <fieldset class="veld">
+          <legend>Ingrediënten *</legend>
+          <div id="ingredient-rijen"></div>
+          <button class="knop licht" id="ingredient-erbij" type="button">+ Ingrediënt toevoegen</button>
+          <p class="fout" id="fout-ingredienten" role="alert"></p>
+        </fieldset>
+
+        <div class="veld">
+          <label for="f-bereiding">Bereidingswijze * (elke regel is een stap)</label>
+          <textarea id="f-bereiding" name="bereiding" rows="6" required></textarea>
+          <p class="fout" id="fout-bereiding" role="alert"></p>
+        </div>
+
+        <div class="veld">
+          <label for="f-sterren">Beoordeling</label>
+          <select id="f-sterren" name="sterren">
+            <option value="">Nog niet beoordeeld</option>
+            <option value="1">★☆☆☆☆ (1)</option>
+            <option value="2">★★☆☆☆ (2)</option>
+            <option value="3">★★★☆☆ (3)</option>
+            <option value="4">★★★★☆ (4)</option>
+            <option value="5">★★★★★ (5)</option>
+          </select>
+        </div>
+
+        <fieldset class="veld">
+          <legend>Favoriet</legend>
+          <div class="keuzes">
+            <label><input type="radio" name="favoriet" value="ja"> Ja</label>
+            <label><input type="radio" name="favoriet" value="nee" checked> Nee</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="veld">
+          <legend>Al gemaakt</legend>
+          <div class="keuzes">
+            <label><input type="radio" name="gemaakt" value="ja"> Ja</label>
+            <label><input type="radio" name="gemaakt" value="nee" checked> Nee</label>
+          </div>
+        </fieldset>
+
+        <div class="veld">
+          <label for="f-notities">Persoonlijke notities (alleen voor jou)</label>
+          <textarea id="f-notities" name="notities" rows="3"></textarea>
+        </div>
+
+        <p class="fout" id="fout-bewaren" role="alert"></p>
+        <div class="knoppen">
+          <button class="knop" type="submit">Bewaren</button>
+          <button class="knop licht" id="annuleren" type="button">Annuleren</button>
+        </div>
+      </form>
+    </div>
   </dialog>
 
   <footer>
@@ -527,6 +757,26 @@
       }
     ];
 
+    // ---------- Eigen recepten (bewaard in deze browser) ----------
+    const OPSLAG = 'hildesFavorieten.recepten';
+
+    // Geeft de bewaarde recepten terug, of null als de opslag niet gelezen kan worden
+    function leesOpslag() {
+      try {
+        const lijst = JSON.parse(localStorage.getItem(OPSLAG) || '[]');
+        return Array.isArray(lijst) ? lijst : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let eigenRecepten = leesOpslag() || [];
+
+    // Voorbeelden en eigen recepten samen, de nieuwste (hoogste nummer) eerst
+    function alleRecepten() {
+      return [...RECEPTEN, ...eigenRecepten].sort((a, b) => b.nummer - a.nummer);
+    }
+
     // ---------- Hulpfuncties ----------
     const raster = document.getElementById('raster');
     const zoekveld = document.getElementById('zoekveld');
@@ -562,9 +812,9 @@
     }
 
     function ingredientRegel(i) {
-      const hoeveelheid = i.hoeveelheid == null ? '' : i.hoeveelheid + ' ';
+      const hoeveelheid = i.hoeveelheid == null ? '' : String(i.hoeveelheid).replace('.', ',') + ' ';
       const eenheid = i.eenheid ? i.eenheid + ' ' : '';
-      if (i.hoeveelheid == null && !i.eenheid) {
+      if (i.hoeveelheid == null && (!i.eenheid || i.eenheid === 'naar smaak')) {
         return i.naam + ' naar smaak';
       }
       return hoeveelheid + eenheid + i.naam;
@@ -598,7 +848,7 @@
       const labels = [];
       if (r.favoriet) labels.push('<span class="label favoriet">♥ Favoriet</span>');
       if (r.gemaakt) labels.push('<span class="label">✓ Al gemaakt</span>');
-      labels.push('<span class="label">' + veilig(r.kooktijd) + ' min</span>');
+      if (r.kooktijd != null) labels.push('<span class="label">' + veilig(r.kooktijd) + ' min</span>');
 
       return '<button class="kaart" type="button" data-nummer="' + r.nummer + '">' +
         '<div class="kaart-beeld" aria-hidden="true">' + r.emoji + '</div>' +
@@ -613,7 +863,8 @@
 
     function toonRecepten() {
       const zoekterm = zoekveld.value;
-      const gevonden = RECEPTEN.filter(r => passeertZoekopdracht(r, zoekterm));
+      const recepten = alleRecepten();
+      const gevonden = recepten.filter(r => passeertZoekopdracht(r, zoekterm));
 
       if (gevonden.length === 0) {
         raster.innerHTML = '<div class="leeg"><p>Geen recepten gevonden voor “' + veilig(zoekterm) + '”.</p><p>Probeer een ander woord, bijvoorbeeld een ingrediënt.</p></div>';
@@ -621,26 +872,26 @@
         raster.innerHTML = gevonden.map(maakKaart).join('');
       }
 
-      teller.textContent = gevonden.length === RECEPTEN.length
-        ? RECEPTEN.length + ' recepten'
-        : gevonden.length + ' van ' + RECEPTEN.length + ' recepten';
+      teller.textContent = gevonden.length === recepten.length
+        ? recepten.length + ' recepten'
+        : gevonden.length + ' van ' + recepten.length + ' recepten';
     }
 
     // ---------- Receptdetail ----------
     function toonDetail(nummer) {
-      const r = RECEPTEN.find(x => x.nummer === nummer);
+      const r = alleRecepten().find(x => x.nummer === nummer);
       if (!r) return;
 
       const sterren = r.sterren == null
         ? 'Nog niet beoordeeld'
         : sterrenTekst(r.sterren);
 
-      const feiten = [
-        '👥 ' + r.personen + ' personen',
-        '⏱ ' + r.kooktijd + ' min',
-        '🍳 ' + r.moeilijkheid,
-        '⭐ ' + sterren
-      ];
+      const feiten = [];
+      if (r.personen != null) feiten.push('👥 ' + r.personen + (r.personen === 1 ? ' persoon' : ' personen'));
+      if (r.kooktijd != null) feiten.push('⏱ ' + r.kooktijd + ' min');
+      if (r.moeilijkheid) feiten.push('🍳 ' + r.moeilijkheid);
+      feiten.push('⭐ ' + sterren);
+      feiten.push(...r.maaltijd, ...r.gerecht);
       if (r.favoriet) feiten.push('♥ Favoriet');
       if (r.gemaakt) feiten.push('✓ Al gemaakt');
 
@@ -668,12 +919,196 @@
           (r.notities
             ? '<h3>Mijn notities</h3><p class="notitie">' + veilig(r.notities) + ' <em>(alleen voor mij)</em></p>'
             : '') +
-          '<p class="niet-beoordeeld">Bron: ' + veilig(r.bron) + '</p>' +
+          (r.bron ? '<p class="niet-beoordeeld">Bron: ' + veilig(r.bron) + '</p>' : '') +
         '</div>';
 
       detail.showModal();
       detailInhoud.scrollTop = 0;
     }
+
+    // ---------- Recept toevoegen ----------
+    const nieuw = document.getElementById('nieuw');
+    const formulier = document.getElementById('formulier');
+    const rijen = document.getElementById('ingredient-rijen');
+    const EENHEDEN = ['g', 'kg', 'ml', 'l', 'el', 'kl', 'stuks', 'snuifje', 'naar smaak'];
+    let leegFormulier = '';
+
+    function voegRijToe() {
+      const rij = document.createElement('div');
+      rij.className = 'ingredient-rij veld';
+      rij.style.marginTop = '0';
+      rij.innerHTML =
+        '<input type="text" class="ing-hoeveelheid" inputmode="decimal" placeholder="Hoeveel" aria-label="Hoeveelheid">' +
+        '<select class="ing-eenheid" aria-label="Eenheid"><option value="">Eenheid</option>' +
+          EENHEDEN.map(e => '<option>' + e + '</option>').join('') +
+        '</select>' +
+        '<button class="wis-rij" type="button" aria-label="Ingrediënt weghalen">×</button>' +
+        '<input type="text" class="ing-naam" placeholder="Ingrediënt, bv. bloem" aria-label="Naam van het ingrediënt">';
+      rijen.appendChild(rij);
+      return rij;
+    }
+
+    // Alles wat nu in het formulier staat, om te zien of er iets is ingevuld
+    function formulierInhoud() {
+      return JSON.stringify(Array.from(formulier.querySelectorAll('input, select, textarea'))
+        .map(v => v.type === 'checkbox' || v.type === 'radio' ? v.checked : v.value));
+    }
+
+    function toonFout(veld, tekst) {
+      document.getElementById('fout-' + veld).textContent = tekst;
+    }
+
+    function openFormulier() {
+      formulier.reset();
+      formulier.querySelectorAll('.fout').forEach(f => f.textContent = '');
+      rijen.innerHTML = '';
+      voegRijToe();
+      leegFormulier = formulierInhoud();
+      nieuw.showModal();
+      nieuw.scrollTop = 0;
+    }
+
+    function sluitFormulier() {
+      if (formulierInhoud() !== leegFormulier &&
+          !confirm('Wil je sluiten? Wat je invulde gaat dan verloren.')) return;
+      nieuw.close();
+    }
+
+    // Leest een geheel getal dat niet verplicht is (personen, bereidingstijd)
+    function leesGetal(naam) {
+      const veld = formulier.elements[naam];
+      const waarde = Number(veld.value);
+      if (veld.validity.badInput || (veld.value !== '' && !(Number.isInteger(waarde) && waarde > 0))) {
+        toonFout(naam, 'Vul een heel getal in, bv. 4.');
+        return null;
+      }
+      toonFout(naam, '');
+      return veld.value === '' ? null : waarde;
+    }
+
+    function leesIngredienten() {
+      const lijst = [];
+      let fout = '';
+      rijen.querySelectorAll('.ingredient-rij').forEach(rij => {
+        const naam = rij.querySelector('.ing-naam').value.trim();
+        const tekst = rij.querySelector('.ing-hoeveelheid').value.trim();
+        const eenheid = rij.querySelector('.ing-eenheid').value;
+        if (!naam && !tekst && !eenheid) return; // lege rij overslaan
+
+        let hoeveelheid = null;
+        if (tekst) {
+          hoeveelheid = Number(tekst.replace(',', '.'));
+          if (!/^\d+([.,]\d+)?$/.test(tekst) || hoeveelheid <= 0) {
+            fout = 'Gebruik bij de hoeveelheid een getal, bv. 2 of 1,5.';
+          }
+        }
+        if (!naam) fout = 'Vul bij elk ingrediënt ook de naam in.';
+        if (tekst && eenheid === 'naar smaak') fout = 'Laat de hoeveelheid leeg bij "naar smaak".';
+        lijst.push({ naam: naam, hoeveelheid: hoeveelheid, eenheid: eenheid || null });
+      });
+      if (!fout && lijst.length === 0) fout = 'Vul minstens één ingrediënt in.';
+      toonFout('ingredienten', fout);
+      return lijst;
+    }
+
+    function bewaarRecept(e) {
+      e.preventDefault();
+      toonFout('bewaren', '');
+      const velden = formulier.elements;
+      const aangevinkt = naam => Array.from(formulier.querySelectorAll('input[name="' + naam + '"]:checked'))
+        .map(v => v.value);
+
+      const titel = velden.titel.value.trim();
+      toonFout('titel', titel ? '' : 'Geef je recept een naam.');
+      const personen = leesGetal('personen');
+      const kooktijd = leesGetal('kooktijd');
+      const ingredienten = leesIngredienten();
+      const bereiding = velden.bereiding.value.split('\n').map(s => s.trim()).filter(Boolean);
+      toonFout('bereiding', bereiding.length ? '' : 'Vul de bereidingswijze in.');
+
+      const eersteFout = Array.from(formulier.querySelectorAll('.fout')).find(f => f.textContent);
+      if (eersteFout) {
+        eersteFout.parentElement.scrollIntoView({ block: 'center' });
+        return;
+      }
+
+      // Opnieuw lezen, zodat recepten uit een ander tabblad niet verloren gaan
+      const bewaard = leesOpslag();
+      if (!bewaard) {
+        toonFout('bewaren', 'Bewaren lukt niet: de opslag van je browser kan niet gelezen worden.');
+        return;
+      }
+      const hoogste = Math.max(...[...RECEPTEN, ...bewaard].map(r => r.nummer));
+      bewaard.push({
+        nummer: hoogste + 1,
+        titel: titel,
+        emoji: '🍽️',
+        maaltijd: aangevinkt('maaltijd'),
+        gerecht: aangevinkt('gerecht'),
+        personen: personen,
+        sterren: velden.sterren.value ? Number(velden.sterren.value) : null,
+        favoriet: velden.favoriet.value === 'ja',
+        gemaakt: velden.gemaakt.value === 'ja',
+        kooktijd: kooktijd,
+        ingredienten: ingredienten,
+        bereiding: bereiding,
+        notities: velden.notities.value.trim(),
+        toegevoegd: new Date().toISOString()
+      });
+
+      try {
+        localStorage.setItem(OPSLAG, JSON.stringify(bewaard));
+      } catch (fout) {
+        toonFout('bewaren', 'Bewaren lukt niet: de opslag van je browser is vol of geblokkeerd.');
+        return;
+      }
+
+      eigenRecepten = bewaard;
+      nieuw.close();
+      zoekveld.value = '';
+      toonRecepten();
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById('toevoegen').addEventListener('click', openFormulier);
+    document.getElementById('nieuw-sluit').addEventListener('click', sluitFormulier);
+    document.getElementById('annuleren').addEventListener('click', sluitFormulier);
+    formulier.addEventListener('submit', bewaarRecept);
+
+    document.getElementById('ingredient-erbij').addEventListener('click', () => {
+      voegRijToe().querySelector('.ing-hoeveelheid').focus();
+    });
+
+    rijen.addEventListener('click', function (e) {
+      const knop = e.target.closest('.wis-rij');
+      if (!knop) return;
+      knop.parentElement.remove();
+      if (!rijen.children.length) voegRijToe();
+    });
+
+    // Een melding verdwijnt zodra je het veld aanpast
+    formulier.addEventListener('input', function (e) {
+      const veld = e.target.closest('.veld:not(.ingredient-rij)');
+      const fout = veld && veld.querySelector('.fout');
+      if (fout) fout.textContent = '';
+    });
+
+    // De Enter-toets in een invulvak mag het recept niet per ongeluk bewaren
+    formulier.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+    });
+
+    // Ook bij Escape of de terugknop eerst vragen
+    nieuw.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        sluitFormulier();
+      }
+    });
+    nieuw.addEventListener('cancel', function (e) {
+      e.preventDefault();
+      sluitFormulier();
+    });
 
     // ---------- Gebeurtenissen ----------
     zoekveld.addEventListener('input', toonRecepten);
