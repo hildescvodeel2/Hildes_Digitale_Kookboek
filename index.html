@@ -80,6 +80,63 @@
       border-color: var(--oranje);
     }
 
+    /* ---------- Filters ---------- */
+    .filters {
+      max-width: 580px;
+      margin: 8px auto 0;
+      padding: 0 16px;
+      text-align: center;
+    }
+
+    .filters summary {
+      display: inline-block;
+      padding: 8px 20px;
+      border: 2px solid var(--perzik);
+      border-radius: 999px;
+      background: var(--wit);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .filters summary::-webkit-details-marker { display: none; }
+    .filters summary::after { content: ' ▾'; color: var(--oranje); }
+    .filters details[open] summary::after { content: ' ▴'; }
+
+    .filters summary:focus-visible {
+      outline: 3px solid var(--goud);
+      outline-offset: 2px;
+    }
+
+    .filter-paneel {
+      margin-top: 10px;
+      padding: 2px 18px 18px;
+      border-radius: 24px;
+      background: var(--wit);
+      box-shadow: 0 4px 16px rgba(49, 72, 59, 0.10);
+      text-align: left;
+    }
+
+    .filter-velden {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0 12px;
+    }
+
+    .filter-velden .veld { margin-top: 14px; }
+
+    .filter-favoriet {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 16px 0;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .filter-favoriet input { accent-color: var(--oranje); }
+
     .teller {
       text-align: center;
       font-size: 14px;
@@ -457,6 +514,37 @@
     <label for="zoekveld" class="sr-only" style="position:absolute;left:-9999px;">Zoek een recept</label>
     <input type="search" id="zoekveld" placeholder="Zoek op titel, ingrediënt of trefwoord…" autocomplete="off">
   </div>
+  <div class="filters">
+    <details>
+      <summary id="filter-titel">Filters</summary>
+      <form class="filter-paneel" id="filterformulier">
+        <div class="filter-velden">
+          <div class="veld">
+            <label for="filter-maaltijd">Maaltijd</label>
+            <select id="filter-maaltijd" name="maaltijd"><option value="">Alle</option></select>
+          </div>
+          <div class="veld">
+            <label for="filter-gerecht">Gerecht</label>
+            <select id="filter-gerecht" name="gerecht"><option value="">Alle</option></select>
+          </div>
+          <div class="veld">
+            <label for="filter-sterren">Beoordeling</label>
+            <select id="filter-sterren" name="sterren">
+              <option value="">Alle</option>
+              <option value="5">★★★★★ (5)</option>
+              <option value="4">Minstens ★★★★☆ (4)</option>
+              <option value="3">Minstens ★★★☆☆ (3)</option>
+              <option value="2">Minstens ★★☆☆☆ (2)</option>
+              <option value="1">Minstens ★☆☆☆☆ (1)</option>
+              <option value="geen">Nog niet beoordeeld</option>
+            </select>
+          </div>
+        </div>
+        <label class="filter-favoriet"><input type="checkbox" name="favoriet"> Alleen favorieten</label>
+        <button class="knop licht" type="reset">Filters wissen</button>
+      </form>
+    </details>
+  </div>
   <p class="actie"><button class="knop" id="toevoegen" type="button">Recept toevoegen</button></p>
   <p class="teller" id="teller" aria-live="polite"></p>
 
@@ -772,6 +860,17 @@
 
     let eigenRecepten = leesOpslag() || [];
 
+    // Het hoogste nummer dat ooit is uitgedeeld, zodat een nummer nooit terugkomt
+    const OPSLAG_NUMMER = 'hildesFavorieten.hoogsteNummer';
+
+    function hoogsteNummer(lijst) {
+      let bewaard = 0;
+      try {
+        bewaard = Number(localStorage.getItem(OPSLAG_NUMMER)) || 0;
+      } catch (e) {}
+      return Math.max(bewaard, ...[...RECEPTEN, ...lijst].map(r => r.nummer));
+    }
+
     // Voorbeelden en eigen recepten samen, de nieuwste (hoogste nummer) eerst
     function alleRecepten() {
       return [...RECEPTEN, ...eigenRecepten].sort((a, b) => b.nummer - a.nummer);
@@ -861,13 +960,52 @@
       '</button>';
     }
 
+    // ---------- Filters ----------
+    const filterformulier = document.getElementById('filterformulier');
+
+    // De keuzes komen uit het receptformulier, zodat beide lijsten altijd gelijk zijn
+    ['maaltijd', 'gerecht'].forEach(naam => {
+      document.querySelectorAll('#formulier input[name="' + naam + '"]').forEach(v => {
+        filterformulier.elements[naam].add(new Option(v.value));
+      });
+    });
+
+    function leesFilters() {
+      const velden = filterformulier.elements;
+      return {
+        maaltijd: velden.maaltijd.value,
+        gerecht: velden.gerecht.value,
+        sterren: velden.sterren.value,
+        favoriet: velden.favoriet.checked
+      };
+    }
+
+    function passeertFilters(r, f) {
+      if (f.maaltijd && !r.maaltijd.includes(f.maaltijd)) return false;
+      if (f.gerecht && !r.gerecht.includes(f.gerecht)) return false;
+      if (f.sterren === 'geen' && r.sterren != null) return false;
+      if (f.sterren && f.sterren !== 'geen' && !(r.sterren >= Number(f.sterren))) return false;
+      if (f.favoriet && !r.favoriet) return false;
+      return true;
+    }
+
     function toonRecepten() {
       const zoekterm = zoekveld.value;
+      const filters = leesFilters();
+      const aantalFilters = Object.values(filters).filter(Boolean).length;
       const recepten = alleRecepten();
-      const gevonden = recepten.filter(r => passeertZoekopdracht(r, zoekterm));
+      const gevonden = recepten.filter(r => passeertZoekopdracht(r, zoekterm) && passeertFilters(r, filters));
+
+      document.getElementById('filter-titel').textContent =
+        aantalFilters ? 'Filters (' + aantalFilters + ')' : 'Filters';
 
       if (gevonden.length === 0) {
-        raster.innerHTML = '<div class="leeg"><p>Geen recepten gevonden voor “' + veilig(zoekterm) + '”.</p><p>Probeer een ander woord, bijvoorbeeld een ingrediënt.</p></div>';
+        const bij = (zoekterm.trim() ? ' voor “' + veilig(zoekterm) + '”' : '') +
+          (aantalFilters ? ' met deze filters' : '');
+        const tip = aantalFilters
+          ? 'Wis de filters of kies iets anders.'
+          : 'Probeer een ander woord, bijvoorbeeld een ingrediënt.';
+        raster.innerHTML = '<div class="leeg"><p>Geen recepten gevonden' + bij + '.</p><p>' + tip + '</p></div>';
       } else {
         raster.innerHTML = gevonden.map(maakKaart).join('');
       }
@@ -920,6 +1058,13 @@
             ? '<h3>Mijn notities</h3><p class="notitie">' + veilig(r.notities) + ' <em>(alleen voor mij)</em></p>'
             : '') +
           (r.bron ? '<p class="niet-beoordeeld">Bron: ' + veilig(r.bron) + '</p>' : '') +
+          (eigenRecepten.some(x => x.nummer === nummer)
+            ? '<p class="fout" id="fout-verwijderen" role="alert"></p>' +
+              '<div class="knoppen">' +
+                '<button class="knop" type="button" data-actie="wijzig" data-nummer="' + r.nummer + '">Wijzigen</button>' +
+                '<button class="knop licht" type="button" data-actie="verwijder" data-nummer="' + r.nummer + '">Verwijderen</button>' +
+              '</div>'
+            : '') +
         '</div>';
 
       detail.showModal();
@@ -932,6 +1077,7 @@
     const rijen = document.getElementById('ingredient-rijen');
     const EENHEDEN = ['g', 'kg', 'ml', 'l', 'el', 'kl', 'stuks', 'snuifje', 'naar smaak'];
     let leegFormulier = '';
+    let wijzigNummer = null; // null = nieuw recept, anders het recept dat je wijzigt
 
     function voegRijToe() {
       const rij = document.createElement('div');
@@ -958,11 +1104,42 @@
       document.getElementById('fout-' + veld).textContent = tekst;
     }
 
-    function openFormulier() {
+    // Zet de gegevens van een bestaand recept in het formulier
+    function vulFormulier(r) {
+      const velden = formulier.elements;
+      velden.titel.value = r.titel;
+      ['maaltijd', 'gerecht'].forEach(naam => {
+        formulier.querySelectorAll('input[name="' + naam + '"]').forEach(v => {
+          v.checked = r[naam].includes(v.value);
+        });
+      });
+      velden.personen.value = r.personen ?? '';
+      velden.kooktijd.value = r.kooktijd ?? '';
+      r.ingredienten.forEach(i => {
+        const rij = voegRijToe();
+        rij.querySelector('.ing-naam').value = i.naam;
+        rij.querySelector('.ing-hoeveelheid').value =
+          i.hoeveelheid == null ? '' : String(i.hoeveelheid).replace('.', ',');
+        rij.querySelector('.ing-eenheid').value = i.eenheid || '';
+      });
+      velden.bereiding.value = r.bereiding.join('\n');
+      velden.sterren.value = r.sterren ?? '';
+      velden.favoriet.value = r.favoriet ? 'ja' : 'nee';
+      velden.gemaakt.value = r.gemaakt ? 'ja' : 'nee';
+      velden.notities.value = r.notities || '';
+    }
+
+    function openFormulier(recept) {
       formulier.reset();
       formulier.querySelectorAll('.fout').forEach(f => f.textContent = '');
       rijen.innerHTML = '';
-      voegRijToe();
+      wijzigNummer = recept ? recept.nummer : null;
+      document.getElementById('nieuw-titel').textContent = recept ? 'Recept wijzigen' : 'Recept toevoegen';
+      if (recept) {
+        vulFormulier(recept);
+      } else {
+        voegRijToe();
+      }
       leegFormulier = formulierInhoud();
       nieuw.showModal();
       nieuw.scrollTop = 0;
@@ -1038,11 +1215,8 @@
         toonFout('bewaren', 'Bewaren lukt niet: de opslag van je browser kan niet gelezen worden.');
         return;
       }
-      const hoogste = Math.max(...[...RECEPTEN, ...bewaard].map(r => r.nummer));
-      bewaard.push({
-        nummer: hoogste + 1,
+      const gegevens = {
         titel: titel,
-        emoji: '🍽️',
         maaltijd: aangevinkt('maaltijd'),
         gerecht: aangevinkt('gerecht'),
         personen: personen,
@@ -1052,11 +1226,31 @@
         kooktijd: kooktijd,
         ingredienten: ingredienten,
         bereiding: bereiding,
-        notities: velden.notities.value.trim(),
-        toegevoegd: new Date().toISOString()
-      });
+        notities: velden.notities.value.trim()
+      };
+
+      const gewijzigd = wijzigNummer;
+      let nieuwNummer = null;
+      if (gewijzigd === null) {
+        nieuwNummer = hoogsteNummer(bewaard) + 1;
+        bewaard.push({
+          nummer: nieuwNummer,
+          emoji: '🍽️',
+          ...gegevens,
+          toegevoegd: new Date().toISOString()
+        });
+      } else {
+        const plek = bewaard.findIndex(r => r.nummer === gewijzigd);
+        if (plek === -1) {
+          toonFout('bewaren', 'Bewaren lukt niet: dit recept is intussen verwijderd.');
+          return;
+        }
+        // Nummer, datum en andere gegevens die niet in het formulier staan blijven behouden
+        bewaard[plek] = { ...bewaard[plek], ...gegevens };
+      }
 
       try {
+        if (nieuwNummer !== null) localStorage.setItem(OPSLAG_NUMMER, nieuwNummer);
         localStorage.setItem(OPSLAG, JSON.stringify(bewaard));
       } catch (fout) {
         toonFout('bewaren', 'Bewaren lukt niet: de opslag van je browser is vol of geblokkeerd.');
@@ -1065,12 +1259,43 @@
 
       eigenRecepten = bewaard;
       nieuw.close();
-      zoekveld.value = '';
-      toonRecepten();
-      window.scrollTo(0, 0);
+      if (gewijzigd === null) {
+        zoekveld.value = '';
+        filterformulier.reset();
+        toonRecepten();
+        window.scrollTo(0, 0);
+      } else {
+        toonRecepten();
+        toonDetail(gewijzigd);
+      }
     }
 
-    document.getElementById('toevoegen').addEventListener('click', openFormulier);
+    // ---------- Recept verwijderen ----------
+    function verwijderRecept(nummer) {
+      const recept = eigenRecepten.find(r => r.nummer === nummer);
+      if (!recept) return;
+      if (!confirm('Wil je “' + recept.titel + '” definitief verwijderen?')) return;
+
+      const bewaard = leesOpslag();
+      if (!bewaard) {
+        toonFout('verwijderen', 'Verwijderen lukt niet: de opslag van je browser kan niet gelezen worden.');
+        return;
+      }
+      const over = bewaard.filter(r => r.nummer !== nummer);
+      try {
+        localStorage.setItem(OPSLAG_NUMMER, hoogsteNummer(bewaard));
+        localStorage.setItem(OPSLAG, JSON.stringify(over));
+      } catch (fout) {
+        toonFout('verwijderen', 'Verwijderen lukt niet: de opslag van je browser is vol of geblokkeerd.');
+        return;
+      }
+
+      eigenRecepten = over;
+      detail.close();
+      toonRecepten();
+    }
+
+    document.getElementById('toevoegen').addEventListener('click', () => openFormulier());
     document.getElementById('nieuw-sluit').addEventListener('click', sluitFormulier);
     document.getElementById('annuleren').addEventListener('click', sluitFormulier);
     formulier.addEventListener('submit', bewaarRecept);
@@ -1112,6 +1337,24 @@
 
     // ---------- Gebeurtenissen ----------
     zoekveld.addEventListener('input', toonRecepten);
+    filterformulier.addEventListener('change', toonRecepten);
+    // Pas na het leegmaken van de velden opnieuw tonen
+    filterformulier.addEventListener('reset', () => setTimeout(toonRecepten));
+
+    // Knoppen Wijzigen en Verwijderen in het detailvenster
+    detailInhoud.addEventListener('click', function (e) {
+      const knop = e.target.closest('[data-actie]');
+      if (!knop) return;
+      const nummer = Number(knop.dataset.nummer);
+      if (knop.dataset.actie === 'verwijder') {
+        verwijderRecept(nummer);
+        return;
+      }
+      const recept = eigenRecepten.find(r => r.nummer === nummer);
+      if (!recept) return;
+      detail.close();
+      openFormulier(recept);
+    });
 
     raster.addEventListener('click', function (e) {
       const kaart = e.target.closest('.kaart');
