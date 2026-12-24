@@ -162,6 +162,7 @@
       flex-direction: column;
       padding: 0;
       border: none;
+      border-left: 4px solid var(--kaartkleur, #E3A344);
       border-radius: 24px;
       overflow: hidden;
       background: var(--wit);
@@ -180,6 +181,13 @@
       outline: 3px solid var(--goud);
       outline-offset: 2px;
     }
+
+    /* Kleur van de linkerrand per gerecht (eerste gerechtcategorie) */
+    .kaart-soep { --kaartkleur: #D96A2D; }
+    .kaart-salade { --kaartkleur: #5E8C4A; }
+    .kaart-hoofdgerecht { --kaartkleur: #7B1E3A; }
+    .kaart-dessert { --kaartkleur: #EF8A8A; }
+    .kaart-andere { --kaartkleur: #E3A344; }
 
     .kaart-beeld {
       height: 150px;
@@ -939,7 +947,16 @@
     }
 
     // ---------- Overzicht ----------
+    // Kleurklasse van de kaart op basis van de eerste gerechtcategorie
+    const kaartKlassen = {
+      'Soep': 'kaart-soep',
+      'Salade': 'kaart-salade',
+      'Hoofdgerecht': 'kaart-hoofdgerecht',
+      'Dessert': 'kaart-dessert'
+    };
+
     function maakKaart(r) {
+      const kaartKlasse = kaartKlassen[(r.gerecht || [])[0]] || 'kaart-andere';
       const sterrenHtml = r.sterren == null
         ? '<span class="niet-beoordeeld">Nog niet beoordeeld</span>'
         : '<span class="sterren" aria-label="' + r.sterren + ' van 5 sterren">' + sterrenTekst(r.sterren) + '</span>';
@@ -949,7 +966,7 @@
       if (r.gemaakt) labels.push('<span class="label">✓ Al gemaakt</span>');
       if (r.kooktijd != null) labels.push('<span class="label">' + veilig(r.kooktijd) + ' min</span>');
 
-      return '<button class="kaart" type="button" data-nummer="' + r.nummer + '">' +
+      return '<button class="kaart ' + kaartKlasse + '" type="button" data-nummer="' + r.nummer + '">' +
         '<div class="kaart-beeld" aria-hidden="true">' + r.emoji + '</div>' +
         '<div class="kaart-body">' +
           '<div class="nummer">' + receptnummer(r.nummer) + '</div>' +
